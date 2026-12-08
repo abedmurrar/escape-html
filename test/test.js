@@ -1,5 +1,10 @@
-var assert = require('assert')
-var escapeHtml = require('..')
+'use strict'
+
+// escape-html 1.0.3's test suite (upstream's test/index.js), on node:test.
+
+const { describe, it } = require('node:test')
+const assert = require('node:assert')
+const escapeHtml = require('..')
 
 describe('escapeHtml(string)', function () {
   describe('when string is undefined', function () {
@@ -26,7 +31,7 @@ describe('escapeHtml(string)', function () {
     })
   })
 
-  describe('when string contains \'"\'', function () {
+  describe("when string contains '\"'", function () {
     describe('as only character', function () {
       it('should replace with "&quot;"', function () {
         assert.strictEqual(escapeHtml('"'), '&quot;')
@@ -188,8 +193,118 @@ describe('escapeHtml(string)', function () {
 
   describe('when escaped character mixed', function () {
     it('should escape all occurrances', function () {
-      assert.strictEqual(escapeHtml('&foo <> bar "fizz" l\'a'),
-        '&amp;foo &lt;&gt; bar &quot;fizz&quot; l&#39;a')
+      assert.strictEqual(escapeHtml('&foo <> bar "fizz" l\'a'), '&amp;foo &lt;&gt; bar &quot;fizz&quot; l&#39;a')
     })
+  })
+})
+
+describe('escapeHtml(string) beyond the 1.0.3 suite', function () {
+  // what 1.0.3 does, written down: which characters it escapes, and how it
+  // turns a value that isn't a string into one
+
+  it('should escape only the five characters', function () {
+    let all = ''
+    for (let code = 0; code < 0x80; code++) all += String.fromCharCode(code)
+    const escaped = escapeHtml(all)
+    assert.strictEqual(
+      escaped,
+      all
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    )
+    assert.strictEqual(escapeHtml('＜″\ud800😀'), '＜″\ud800😀')
+  })
+
+  it('should escape what is already escaped again', function () {
+    assert.strictEqual(escapeHtml('&amp; &lt;'), '&amp;amp; &amp;lt;')
+  })
+
+  it('should return a string with nothing to escape as it is', function () {
+    assert.strictEqual(escapeHtml(''), '')
+    assert.strictEqual(escapeHtml('Hello, World!'), 'Hello, World!')
+  })
+
+  it('should turn other values into strings as `"" + value` does', function () {
+    assert.strictEqual(escapeHtml(), 'undefined')
+    assert.strictEqual(escapeHtml(-0), '0')
+    assert.strictEqual(escapeHtml(10n), '10')
+    assert.strictEqual(escapeHtml(true), 'true')
+    assert.strictEqual(escapeHtml(['<a>', '&']), '&lt;a&gt;,&amp;')
+    assert.strictEqual(escapeHtml(new String('"x"')), '&quot;x&quot;')
+  })
+
+  it("should call an object's valueOf before its toString", function () {
+    const calls = []
+    const value = {
+      valueOf() {
+        calls.push('valueOf')
+        return '<v>'
+      },
+      toString() {
+        calls.push('toString')
+        return '<t>'
+      }
+    }
+    assert.strictEqual(escapeHtml(value), '&lt;v&gt;')
+    assert.deepStrictEqual(calls, ['valueOf'])
+  })
+
+  it('should call toString when valueOf returns an object', function () {
+    const value = {
+      valueOf() {
+        return {}
+      },
+      toString() {
+        return '&'
+      }
+    }
+    assert.strictEqual(escapeHtml(value), '&amp;')
+  })
+
+  it('should call Symbol.toPrimitive with the hint "default"', function () {
+    const hints = []
+    const value = {
+      [Symbol.toPrimitive](hint) {
+        hints.push(hint)
+        return "'"
+      }
+    }
+    assert.strictEqual(escapeHtml(value), '&#39;')
+    assert.deepStrictEqual(hints, ['default'])
+  })
+
+  it('should turn a date into a string with its toString', function () {
+    const date = new Date(0)
+    assert.strictEqual(escapeHtml(date), String(date))
+  })
+
+  it('should throw a TypeError for a Symbol', function () {
+    assert.throws(() => escapeHtml(Symbol('x')), {
+      name: 'TypeError',
+      message: 'Cannot convert a Symbol value to a string'
+    })
+  })
+
+  it('should throw a TypeError for an object with no way to become a string', function () {
+    assert.throws(() => escapeHtml(Object.create(null)), {
+      name: 'TypeError',
+      message: 'Cannot convert object to primitive value'
+    })
+  })
+
+  it('should throw what valueOf or toString throws', function () {
+    const err = new Error('boom')
+    assert.throws(
+      () =>
+        escapeHtml({
+          toString() {
+            throw err
+          }
+        }),
+      (thrown) => thrown === err
+    )
   })
 })
