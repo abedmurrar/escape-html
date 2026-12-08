@@ -1,37 +1,41 @@
 {
   "name": "escape-html",
   "description": "Escape string for use in HTML",
-  "version": "1.0.3",
+  "version": "1.0.4-fork.0",
   "license": "MIT",
   "keywords": [
     "escape",
     "html",
     "utility"
   ],
-  "repository": "component/escape-html",
+  "repository": "abedmurrar/escape-html",
+  "type": "commonjs",
+  "main": "index.js",
+  "types": "index.d.ts",
   "devDependencies": {
-    "benchmark": "2.1.4",
-    "beautify-benchmark": "0.2.4",
-    "eslint": "5.12.0",
-    "eslint-config-standard": "12.0.0",
-    "eslint-plugin-import": "2.14.0",
-    "eslint-plugin-markdown": "1.0.0",
-    "eslint-plugin-node": "8.0.1",
-    "eslint-plugin-promise": "4.0.1",
-    "eslint-plugin-standard": "4.0.0",
-    "mocha": "5.2.0",
-    "nyc": "13.1.0"
+    "@biomejs/biome": "2.6.7",
+    "@types/node": "^22.20.5",
+    "escape-html-1.0.3": "npm:escape-html@1.0.3",
+    "fast-check": "^4.10.2",
+    "tinybench": "^5.1.0",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">= 22"
   },
   "files": [
-    "HISTORY.md",
     "LICENSE",
+    "HISTORY.md",
     "README.md",
-    "index.js"
+    "index.js",
+    "index.d.ts"
   ],
   "scripts": {
-    "bench": "node benchmark/index.js",
-    "lint": "eslint --plugin markdown --ext js,md .",
-    "test": "mocha test/",
-    "test-cov": "nyc --reporter=html --reporter=text npm test"
+    "build": "tsc -p tsconfig.json",
+    "bench": "npm run build && node benchmark/index.js",
+    "lint": "biome ci .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
+    "test": "npm run build && node --test test/test.js test/property.js",
+    "test-ci": "npm run build && node --test --experimental-test-coverage --test-coverage-include=index.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/test.js test/property.js"
   }
 }

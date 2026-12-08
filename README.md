@@ -1,14 +1,29 @@
 # escape-html
 
-[![NPM Version][npm-version-image]][npm-url]
-[![NPM Downloads][npm-downloads-image]][npm-url]
-[![Build Status][travis-image]][travis-url]
-[![Test Coverage][coveralls-image]][coveralls-url]
+[![CI][ci-image]][ci-url]
 
   Escape string for use in HTML
 
 This module exports a single function, `escapeHtml`, that is used to escape
 a string of content such that it can be interpolated in HTML content.
+
+## This fork
+
+This is [abedmurrar/escape-html](https://github.com/abedmurrar/escape-html),
+a fork of [component/escape-html](https://github.com/component/escape-html)
+used by [abedmurrar/express](https://github.com/abedmurrar/express). It
+behaves exactly as escape-html 1.0.3 does (a differential test compares the
+string returned or the error thrown for every UTF-16 code unit, random
+strings, long strings and values that aren't strings, and the order in which
+an object's `Symbol.toPrimitive`, `valueOf` and `toString` are called), and
+differs only in how it is built:
+
+  * strict TypeScript in `src/`, compiled to CommonJS (never ESM-only), with
+    a hand-written `index.d.ts` in the shape of `@types/escape-html`
+  * Node.js 22 or newer
+  * tests on `node:test`, with 100% coverage, and a benchmark against 1.0.3
+
+It is not published to npm: abedmurrar/express vendors it.
 
 ## Installation
 
@@ -19,6 +34,8 @@ This is a [Node.js](https://nodejs.org/en/) module available through the
 ```bash
 $ npm install escape-html
 ```
+
+(That installs upstream's package. This fork isn't on npm; see "This fork".)
 
 ## API
 
@@ -46,11 +63,11 @@ The `escapeHtml` function is designed to accept a string input of text and
 return an escaped value to interpolate into HTML.
 
 ```js
-var escapeHtml = require('escape-html')
+const escapeHtml = require('escape-html')
 
 // example values
-var desc = 'I <b>think</b> this is good.'
-var fullName = 'John "Johnny" Smith'
+const desc = 'I <b>think</b> this is good.'
+const fullName = 'John "Johnny" Smith'
 
 // example passing in text into a html attribute
 console.dir('<input name="full_name" value="' + escapeHtml(fullName) + '">')
@@ -61,41 +78,24 @@ console.dir('<textarea name="desc">' + escapeHtml(desc) + '</textarea>')
 // -> '<textarea name="desc">I &lt;b&gt;think&lt;/b&gt; this is good.</textarea>'
 ```
 
+## Testing
+
+```sh
+$ npm test
+$ npm run lint
+$ npm run typecheck
+```
+
 ## Benchmark
 
-```
-$ npm run-script bench
-
-> escape-html@1.0.3 bench nodejs-escape-html
-> node benchmark/index.js
-
-
-  http_parser@1.0
-  node@0.10.33
-  v8@3.14.5.9
-  ares@1.9.0-DEV
-  uv@0.10.29
-  zlib@1.2.3
-  modules@11
-  openssl@1.0.1j
-
-  1 test completed.
-  2 tests completed.
-  3 tests completed.
-
-  no special characters    x 19,435,271 ops/sec ±0.85% (187 runs sampled)
-  single special character x  6,132,421 ops/sec ±0.67% (194 runs sampled)
-  many special characters  x  3,175,826 ops/sec ±0.65% (193 runs sampled)
-```
+`npm run bench` compares this fork with escape-html 1.0.3 on the same
+strings: 1.0.3's three (no special characters, a single one and many), a
+sentence with a few, and a long string with one at the end (tinybench). CI
+runs it on every pull request and writes the table to the job summary.
 
 ## License
 
 [MIT](LICENSE)
 
-[coveralls-image]: https://badgen.net/coveralls/c/github/component/escape-html/master
-[coveralls-url]: https://coveralls.io/r/component/escape-html?branch=master
-[npm-downloads-image]: https://badgen.net/npm/dm/escape-html
-[npm-url]: https://npmjs.org/package/escape-html
-[npm-version-image]: https://badgen.net/npm/v/escape-html
-[travis-image]: https://badgen.net/travis/component/escape-html/master
-[travis-url]: https://travis-ci.org/component/escape-html
+[ci-image]: https://github.com/abedmurrar/escape-html/actions/workflows/ci.yml/badge.svg?branch=1.x
+[ci-url]: https://github.com/abedmurrar/escape-html/actions/workflows/ci.yml

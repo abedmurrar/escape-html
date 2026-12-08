@@ -1,3 +1,19 @@
+1.0.4-fork.0 / unreleased
+=========================
+
+  * Fork of escape-html 1.0.3 at abedmurrar/escape-html, with the same behaviour
+    (component/escape-html, by TJ Holowaychuk, Andreas Lubbe, Tiancheng "Timothy" Gu
+    and contributors, MIT License)
+  * Strict TypeScript in `src/`, compiled to CommonJS, with hand-written `index.d.ts`
+    in the shape of `@types/escape-html`
+  * `import` sees the same names as in 1.0.3 (`default` and `module.exports`,
+    no `__esModule`)
+  * Requires Node.js 22 or newer
+  * No `var`: `const` and `let` (Biome's `noVar` rule)
+  * Tests on `node:test`, plus a differential test against escape-html 1.0.3 on
+    every UTF-16 code unit, random and long strings, and values that aren't strings
+  * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage, benchmark
+
 1.0.3 / 2015-09-01
 ==================
 
